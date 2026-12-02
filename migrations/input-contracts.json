@@ -1,0 +1,199 @@
+{
+  "deepmine/google-search-scraper": {
+    "type": "object",
+    "required": [
+      "queries"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "countryCode": {
+        "type": "string"
+      },
+      "includeAiOverview": {
+        "type": "boolean"
+      },
+      "includeUnfilteredResults": {
+        "type": "boolean"
+      },
+      "languageCode": {
+        "type": "string"
+      },
+      "maxPagesPerQuery": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "mobileResults": {
+        "type": "boolean"
+      },
+      "queries": {
+        "type": "array"
+      },
+      "site": {
+        "type": "string",
+        "maxLength": 512
+      },
+      "uule": {
+        "type": "string"
+      },
+      "tbs": {
+        "type": "string",
+        "maxLength": 512
+      }
+    }
+  },
+  "deepmine/rag-web-browser": {
+    "type": "object",
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "htmlTransformer": {
+        "type": "string",
+        "enum": [
+          "readableText",
+          "readableTextIfPossible",
+          "none"
+        ]
+      },
+      "maxRequestRetries": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "outputFormats": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "markdown",
+            "text",
+            "html"
+          ]
+        }
+      },
+      "proxyConfiguration": {
+        "type": "object"
+      },
+      "query": {
+        "type": "string"
+      },
+      "removeElementsCssSelector": {
+        "type": "string"
+      },
+      "requestTimeoutSecs": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 300
+      },
+      "scrapingTool": {
+        "type": "string",
+        "enum": [
+          "auto",
+          "raw-http",
+          "browser-playwright"
+        ]
+      }
+    }
+  },
+  "deepmine/website-content-crawler": {
+    "type": "object",
+    "required": [
+      "startUrls"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "excludeUrlGlobs": {
+        "type": "array"
+      },
+      "htmlTransformer": {
+        "type": "string",
+        "enum": [
+          "readableText",
+          "readableTextIfPossible",
+          "none"
+        ]
+      },
+      "ignoreCanonicalUrl": {
+        "type": "boolean"
+      },
+      "includeFiles": {
+        "type": "boolean"
+      },
+      "includeUrlGlobs": {
+        "type": "array"
+      },
+      "keepElementsCssSelector": {
+        "type": "string"
+      },
+      "keepUrlFragments": {
+        "type": "boolean"
+      },
+      "maxConcurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200
+      },
+      "maxCrawlDepth": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "maxCrawlPages": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "maxRequestRetries": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "maxResults": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "onlyCrawlPagesModifiedSince": {
+        "type": "string"
+      },
+      "proxyConfiguration": {
+        "type": "object"
+      },
+      "removeElementsCssSelector": {
+        "type": "string"
+      },
+      "requestTimeoutSecs": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 300
+      },
+      "respectRobotsTxtFile": {
+        "type": "boolean"
+      },
+      "saveContentTypes": {
+        "type": "string"
+      },
+      "saveHtml": {
+        "type": "boolean"
+      },
+      "saveHtmlAsFile": {
+        "type": "boolean"
+      },
+      "saveMarkdown": {
+        "type": "boolean"
+      },
+      "startUrls": {
+        "type": "array"
+      },
+      "useLlmsTxt": {
+        "type": "boolean"
+      },
+      "useSitemaps": {
+        "type": "boolean"
+      }
+    }
+  }
+}

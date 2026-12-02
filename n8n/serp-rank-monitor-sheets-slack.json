@@ -1,0 +1,542 @@
+{
+  "name": "Google SERP Rank Monitor to Sheets and Slack",
+  "nodes": [
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000001",
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000002",
+      "name": "Manual Test",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        190
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000003",
+      "name": "Configure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        85
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: {\n  \"actorInput\": {\n    \"queries\": [\n      \"python logging tutorial\"\n    ],\n    \"maxPagesPerQuery\": 1,\n    \"resultsPerPage\": 10,\n    \"maxResults\": 10,\n    \"countryCode\": \"us\",\n    \"languageCode\": \"en\",\n    \"includeAiOverview\": false\n  },\n  \"trackedDomain\": \"docs.python.org\",\n  \"topN\": 10\n} }];"
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000004",
+      "name": "Start Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        85
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/deepmine~google-search-scraper/runs?timeout=300&maxTotalChargeUsd=0.10",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.actorInput) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000005",
+      "name": "Wait 15 Seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        85
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "webhookId": "serp-rag-google-search-scraper-wait"
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000006",
+      "name": "Get Run Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        85
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/actor-runs/{{ $json.data.id }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000007",
+      "name": "Run Still Active?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        85
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "google-search-scraper-Run Still Active?",
+              "leftValue": "={{ ['READY','RUNNING','TIMING-OUT','ABORTING'].includes($json.data.status) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000008",
+      "name": "Require Successful Run",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        85
+      ],
+      "parameters": {
+        "jsCode": "const run = $input.first().json.data;\nif (run?.status !== 'SUCCEEDED' || !run.defaultDatasetId) throw new Error('Apify run ended with status ' + (run?.status ?? 'unknown'));\nreturn [{ json: { datasetId: run.defaultDatasetId } }];"
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000009",
+      "name": "Read Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        85
+      ],
+      "parameters": {
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "url": "=https://api.apify.com/v2/datasets/{{ $json.datasetId }}/items?format=json&limit=10",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000010",
+      "name": "Read Current Ranks",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1760,
+        85
+      ],
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Ranks",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000011",
+      "name": "Compare Rank",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        85
+      ],
+      "parameters": {
+        "jsCode": "const cfg = $('Configure').first().json;\nconst { actorInput, trackedDomain, topN } = cfg;\nconst keyword = actorInput.queries[0];\nif (actorInput.queries.length !== 1 || !Number.isInteger(topN) || topN < 1 || topN > 10) {\n  throw new Error('Configure one query and a topN between 1 and 10.');\n}\nconst domain = trackedDomain.trim().toLowerCase().replace(/\\.$/, '');\nif (!/^[a-z0-9.-]+\\.[a-z0-9-]+$/.test(domain)) throw new Error('Use a domain without a scheme or path.');\nconst rows = $('Read Dataset').first().json.body;\nif (!Array.isArray(rows)) throw new Error('Unexpected Apify dataset response.');\nconst byPosition = new Map();\nfor (const row of rows) {\n  if (row.searchQuery !== keyword || !Number.isInteger(row.position) || row.position < 1 || row.position > topN) continue;\n  const parsed = typeof row.url === 'string' && /^https?:\\/\\/([a-z0-9.-]+)(?::[0-9]{1,5})?(?:[/?#][^\\s\\\\]*)?$/i.exec(row.url);\n  if (!parsed) continue;\n  if (byPosition.has(row.position)) throw new Error('Multiple results claim the same position.');\n  byPosition.set(row.position, { host: parsed[1].toLowerCase().replace(/\\.$/, ''), href: row.url });\n}\nif (byPosition.size !== topN) throw new Error('Incomplete top ' + topN + '; rank history was not updated.');\nconst match = [...byPosition.entries()].sort(([a], [b]) => a - b).find(([, url]) => {\n  const { host } = url;\n  return host === domain || host.endsWith('.' + domain);\n});\nconst rank = match?.[0] ?? 'not ranked';\nconst key = JSON.stringify([keyword, domain, actorInput.countryCode, actorInput.languageCode, actorInput.mobileResults === true, topN]);\nconst previous = $input.all().map(item => item.json).find(row => row.monitor_key === key);\nconst prior = previous ? String(previous.rank) : '';\nif (previous && !/^(?:[1-9]|10|not ranked)$/.test(prior)) throw new Error('The stored rank is invalid.');\nconst changed = Boolean(previous) && prior !== String(rank);\nconst alert = 'Google rank for ' + keyword + ' (' + domain + '): ' + prior + ' → ' + rank + ' (top ' + topN + ').';\nreturn [{ json: { monitor_key: key, keyword, domain, rank, result_url: match?.[1].href ?? '', checked_at: new Date().toISOString(), changed, alert } }];"
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000012",
+      "name": "Rank Changed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        85
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "google-search-scraper-Rank Changed?",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000013",
+      "name": "Send Slack Alert",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2420,
+        -40
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "post",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "={{ $json.alert }}",
+        "otherOptions": {
+          "mrkdwn": false,
+          "includeLinkToWorkflow": false
+        }
+      }
+    },
+    {
+      "id": "24b2c700-c05e-454d-b100-000000000014",
+      "name": "Upsert Current Rank",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        2640,
+        85
+      ],
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_SPREADSHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Ranks",
+          "mode": "name"
+        },
+        "options": {
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "monitor_key": "={{ $('Compare Rank').first().json.monitor_key }}",
+            "keyword": "={{ $('Compare Rank').first().json.keyword }}",
+            "domain": "={{ $('Compare Rank').first().json.domain }}",
+            "rank": "={{ $('Compare Rank').first().json.rank }}",
+            "result_url": "={{ $('Compare Rank').first().json.result_url }}",
+            "checked_at": "={{ $('Compare Rank').first().json.checked_at }}"
+          },
+          "matchingColumns": [
+            "monitor_key"
+          ],
+          "schema": [
+            {
+              "id": "monitor_key",
+              "displayName": "monitor_key",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "keyword",
+              "displayName": "keyword",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain",
+              "displayName": "domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rank",
+              "displayName": "rank",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "result_url",
+              "displayName": "result_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "checked_at",
+              "displayName": "checked_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Configure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test": {
+      "main": [
+        [
+          {
+            "node": "Configure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Configure": {
+      "main": [
+        [
+          {
+            "node": "Start Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Actor": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 15 Seconds": {
+      "main": [
+        [
+          {
+            "node": "Get Run Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Run Status": {
+      "main": [
+        [
+          {
+            "node": "Run Still Active?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Still Active?": {
+      "main": [
+        [
+          {
+            "node": "Wait 15 Seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Require Successful Run",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Require Successful Run": {
+      "main": [
+        [
+          {
+            "node": "Read Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Dataset": {
+      "main": [
+        [
+          {
+            "node": "Read Current Ranks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Current Ranks": {
+      "main": [
+        [
+          {
+            "node": "Compare Rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare Rank": {
+      "main": [
+        [
+          {
+            "node": "Rank Changed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rank Changed?": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Upsert Current Rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Slack Alert": {
+      "main": [
+        [
+          {
+            "node": "Upsert Current Rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "UTC",
+    "executionOrder": "v1",
+    "executionTimeout": 900
+  },
+  "active": false
+}

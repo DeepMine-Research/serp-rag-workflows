@@ -1,0 +1,11 @@
+{
+  "queries": [
+    "python logging tutorial"
+  ],
+  "maxPagesPerQuery": 1,
+  "resultsPerPage": 10,
+  "maxResults": 10,
+  "countryCode": "us",
+  "languageCode": "en",
+  "includeAiOverview": false
+}

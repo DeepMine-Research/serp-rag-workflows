@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "serp-rag": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=fetch-actor-details,call-actor,get-dataset-items,deepmine/google-search-scraper,deepmine/google-news-scraper-rust,deepmine/rag-web-browser,deepmine/website-content-crawler,deepmine/website-contact-scraper,deepmine/b2b-leads-finder"
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "google-search": {
+    "source": "apify/google-search-scraper",
+    "actor": "deepmine/google-search-scraper",
+    "defaults": {
+      "includeAiOverview": false
+    },
+    "rename": {
+      "maxPagesPerQuery": "maxPagesPerQuery",
+      "countryCode": "countryCode",
+      "languageCode": "languageCode",
+      "site": "site",
+      "mobileResults": "mobileResults",
+      "includeUnfilteredResults": "includeUnfilteredResults",
+      "locationUule": "uule",
+      "quickDateRange": "tbs"
+    },
+    "ignored": {
+      "searchLanguage": "",
+      "forceExactMatch": false,
+      "wordsInTitle": [],
+      "wordsInText": [],
+      "wordsInUrl": [],
+      "fileTypes": [],
+      "relatedToSite": "",
+      "beforeDate": "",
+      "afterDate": "",
+      "aiOverview": {
+        "scrapeFullAiOverview": false
+      },
+      "aiModeSearch": {
+        "enableAiMode": false
+      },
+      "geminiSearch": {
+        "enableGemini": false
+      },
+      "perplexitySearch": {
+        "enablePerplexity": false,
+        "returnImages": false,
+        "returnRelatedQuestions": false
+      },
+      "chatGptSearch": {
+        "enableChatGpt": false
+      },
+      "copilotSearch": {
+        "enableCopilot": false
+      },
+      "maximumLeadsEnrichmentRecords": 0,
+      "leadsEnrichmentDepartments": [],
+      "verifyLeadsEnrichmentEmails": false,
+      "websiteContentScraper": {
+        "enable": false
+      },
+      "focusOnPaidAds": false,
+      "saveHtml": false,
+      "saveHtmlToKeyValueStore": false,
+      "includeIcons": false
+    }
+  },
+  "rag-web-browser": {
+    "source": "apify/rag-web-browser",
+    "actor": "deepmine/rag-web-browser",
+    "defaults": {
+      "maxResults": 3,
+      "outputFormats": [
+        "markdown"
+      ],
+      "scrapingTool": "raw-http",
+      "requestTimeoutSecs": 40,
+      "htmlTransformer": "none"
+    },
+    "rename": {
+      "query": "query",
+      "maxResults": "maxResults",
+      "outputFormats": "outputFormats",
+      "scrapingTool": "scrapingTool",
+      "requestTimeoutSecs": "requestTimeoutSecs",
+      "htmlTransformer": "htmlTransformer",
+      "removeElementsCssSelector": "removeElementsCssSelector",
+      "maxRequestRetries": "maxRequestRetries",
+      "proxyConfiguration": "proxyConfiguration"
+    },
+    "ignored": {
+      "debugMode": false
+    }
+  },
+  "website-content-crawler": {
+    "source": "apify/website-content-crawler",
+    "actor": "deepmine/website-content-crawler",
+    "defaults": {},
+    "rename": {
+      "startUrls": "startUrls",
+      "maxResults": "maxResults",
+      "maxCrawlDepth": "maxCrawlDepth",
+      "maxCrawlPages": "maxCrawlPages",
+      "includeUrlGlobs": "includeUrlGlobs",
+      "excludeUrlGlobs": "excludeUrlGlobs",
+      "useSitemaps": "useSitemaps",
+      "useLlmsTxt": "useLlmsTxt",
+      "onlyCrawlPagesModifiedSince": "onlyCrawlPagesModifiedSince",
+      "respectRobotsTxtFile": "respectRobotsTxtFile",
+      "keepUrlFragments": "keepUrlFragments",
+      "ignoreCanonicalUrl": "ignoreCanonicalUrl",
+      "proxyConfiguration": "proxyConfiguration",
+      "maxConcurrency": "maxConcurrency",
+      "requestTimeoutSecs": "requestTimeoutSecs",
+      "maxRequestRetries": "maxRequestRetries",
+      "keepElementsCssSelector": "keepElementsCssSelector",
+      "removeElementsCssSelector": "removeElementsCssSelector",
+      "htmlTransformer": "htmlTransformer",
+      "saveHtml": "saveHtml",
+      "saveHtmlAsFile": "saveHtmlAsFile",
+      "saveMarkdown": "saveMarkdown",
+      "saveContentTypes": "saveContentTypes",
+      "saveFiles": "includeFiles"
+    },
+    "ignored": {
+      "debugMode": false,
+      "debugLog": false,
+      "saveScreenshots": false
+    }
+  }
+}

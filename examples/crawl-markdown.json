@@ -1,0 +1,12 @@
+{
+  "startUrls": [
+    {
+      "url": "https://docs.python.org/3/howto/logging.html"
+    }
+  ],
+  "maxCrawlDepth": 0,
+  "maxCrawlPages": 1,
+  "maxResults": 1,
+  "respectRobotsTxtFile": true,
+  "saveMarkdown": true
+}
