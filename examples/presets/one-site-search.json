@@ -1,0 +1,8 @@
+{
+  "queries": [
+    "pricing"
+  ],
+  "site": "stripe.com",
+  "maxPagesPerQuery": 1,
+  "maxResults": 10
+}

@@ -1,0 +1,10 @@
+{
+  "queries": [
+    "accounting software",
+    "payroll software"
+  ],
+  "countryCode": "gb",
+  "languageCode": "en",
+  "maxPagesPerQuery": 2,
+  "maxResults": 50
+}
