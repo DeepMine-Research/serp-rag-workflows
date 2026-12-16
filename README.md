@@ -23,7 +23,7 @@ Track Google rankings, crawl documentation into Markdown, and build a cited know
 | [Shopify Store Leads](https://apify.com/deepmine/shopify-store-leads) | Discover or enrich Shopify stores | `mode`, `keywords`, `storeDomains` |
 | [Email Verifier](https://apify.com/deepmine/email-verifier) | Check addresses you already have permission to process | `emails`, `checkSmtp` |
 
-Google Images is not available as a public DeepMine Actor and is not included in the workflows. For more News or Trends inputs, see [Stock Ticker News](https://apify.com/deepmine/google-news-stock-ticker-news), [Trending Now](https://apify.com/deepmine/google-trending-now-api), [Trends Daily](https://apify.com/deepmine/google-trends-daily), and [Trends Keyword Research](https://apify.com/deepmine/google-trends-keyword-research).
+Google Images is not available as a public DeepMine Actor and is not included in the workflows. For Google's trending searches by country or state, see [Google Trending Now API](https://apify.com/deepmine/google-trending-now-api).
 
 ## Run a search or crawl
 
