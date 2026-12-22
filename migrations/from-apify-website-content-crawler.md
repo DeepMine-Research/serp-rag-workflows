@@ -54,6 +54,6 @@ Use top-level `markdown` for the page body and prefer `canonicalUrl` over `url` 
 | Apify Actor fee | None | None | None | None | None | None |
 | DeepMine per dataset row | $0.00018 | $0.00015 | $0.00013 | $0.00012 | $0.00012 | $0.00012 |
 
-Apify meters platform usage, so there is no flat price per page; check compute, proxy, storage, and transfer for the same URL set. DeepMine lists no start event and separately lists a $0.00309 rendered-page event at every tier. The static HTTP example does not request rendering. One hundred Bronze dataset rows would be $0.015 in base DeepMine event charges. Compare the total cost for the same successfully saved pages and extraction quality.
+Apify meters platform usage, so there is no flat price per page; check compute, proxy, storage, and transfer for the same URL set. DeepMine lists one event, the dataset row, and no start event. One hundred Bronze dataset rows would be $0.015 in base DeepMine event charges. Compare the total cost for the same successfully saved pages and extraction quality.
 
-Prices checked December 2, 2026. See [Apify's listing](https://apify.com/apify/website-content-crawler/pricing) and [DeepMine's listing](https://apify.com/deepmine/website-content-crawler/pricing) for current rates. Estimates describe the listed events, not a total invoice.
+Prices checked December 21, 2026. See [Apify's listing](https://apify.com/apify/website-content-crawler/pricing) and [DeepMine's listing](https://apify.com/deepmine/website-content-crawler/pricing) for current rates. Estimates describe the listed events, not a total invoice.

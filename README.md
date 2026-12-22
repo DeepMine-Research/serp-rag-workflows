@@ -11,7 +11,7 @@ Track Google rankings, crawl documentation into Markdown, and build a cited know
 ## Copy-paste quickstart
 
 <!-- price-sync: actor=deepmine/google-search-scraper -->
-**Price, checked December 15, 2026:** [Google Search Scraper](https://apify.com/deepmine/google-search-scraper) costs $0.18 on Free and $0.12 on Business per 1,000 search results, with no start fee.
+**Price, checked December 21, 2026:** [Google Search Scraper](https://apify.com/deepmine/google-search-scraper) costs $0.18 on Free and $0.12 on Business per 1,000 search results, with no start fee.
 
 Each snippet runs it by its permanent Actor ID, `uc5ZtP1Rj3ehlCb5K`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
 
