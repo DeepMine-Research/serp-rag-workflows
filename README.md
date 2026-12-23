@@ -1,5 +1,40 @@
 # SERP and Web RAG Workflows
 
+## Switch from Apify's Google Actors in 10 seconds
+
+**From $0.12/1K Google Search results, all-in, $0 start, no login. 1.5x cheaper per result than the most used Google Search scraper on Apify.** Across the five jobs below the gap is 1.5x to 5x. For the first row, change one Actor ID and use the [input converter](migrations/README.md):
+
+```diff
+- run = client.actor("apify/google-search-scraper").call(run_input=run_input)
++ run = client.actor("deepmine/google-search-scraper").call(run_input=run_input)
+```
+
+| Job | You use today | Preternix Actor | Starter | Business | Cheaper |
+| --- | --- | --- | ---: | ---: | ---: |
+| Google Search results | `apify/google-search-scraper` | [`deepmine/google-search-scraper`](https://apify.com/deepmine/google-search-scraper) | $0.25 to **$0.15** | $0.18 to **$0.12** | **1.5x** |
+| Google Trends terms | `apify/google-trends-scraper` | [`deepmine/google-trends-api`](https://apify.com/deepmine/google-trends-api) | $5.00 to **$0.59** | $3.00 to **$0.19** | **5x** |
+| Website contacts | `vdrmota/contact-info-scraper` | [`deepmine/website-contact-scraper`](https://apify.com/deepmine/website-contact-scraper) | $2.00 to **$0.49** | $1.05 to **$0.35** | **3x** |
+| Website technology | `builtwith/builtwith-official-technology-scraper` | [`deepmine/website-tech-stack-detector`](https://apify.com/deepmine/website-tech-stack-detector) | $2.00 to **$0.49** | $2.00 to **$0.29** | **3x** |
+| Shopify stores | `pnda/shopify-woocommerce-stores` | [`deepmine/shopify-store-leads`](https://apify.com/deepmine/shopify-store-leads) | $5.00 to **$1.29** | $4.50 to **$0.89** | **3x** |
+
+USD per 1,000 results, Apify Store list prices checked December 22, 2026. "Cheaper" is the smallest gap over the Free, Starter, Scale and Business plans, rounded down. Start fees and add-ons of the other Actors are left out. Apify's Google Search Actor charges per result page and the website contact Actor per page visited, so those rows assume 10 results a page and one page a site. RAG Web Browser, also in this kit, adds a start fee of $0.006 per GB of memory, which is $0.006 per run at its default 512 MB.
+
+**Input mapping, first row:** `maxPagesPerQuery`, `countryCode`, `languageCode` and `mobileResults` keep their names. Send `queries` as a list instead of one block of text, `locationUule` as `uule`, and `quickDateRange` as `tbs`. You get one row per result instead of one object per page. Not offered: paid ads.
+
+What you pay on each plan, with a $0 start fee:
+
+| Preternix price per 1,000 | Free | Starter | Scale | Business |
+| --- | ---: | ---: | ---: | ---: |
+| `deepmine/google-search-scraper` (Google Search results) | $0.18 | $0.15 | $0.13 | $0.12 |
+| `deepmine/google-trends-api` (search terms) | $1.19 | $0.59 | $0.29 | $0.19 |
+| `deepmine/website-contact-scraper` (websites) | $0.59 | $0.49 | $0.42 | $0.35 |
+| `deepmine/website-tech-stack-detector` (websites) | $0.59 | $0.49 | $0.39 | $0.29 |
+| `deepmine/shopify-store-leads` (stores) | $1.49 | $1.29 | $1.09 | $0.89 |
+
+You need an Apify account and token to run the Actors. The other rows can use different field names, so check the [input guides](migrations/README.md) before you switch them.
+
+**Ready to import:** two [n8n workflows](n8n/) and the [MCP config](mcp/server.json) in this repo. More n8n, Make and MCP files are in [our templates](https://github.com/Preternix/apify-n8n-templates) and on [preternix.com](https://preternix.com/templates/).
+
 Track Google rankings, crawl documentation into Markdown, and build a cited knowledge base with [DeepMine Actors on Apify](https://apify.com/deepmine). This kit includes input converters, n8n workflow imports, a remote MCP configuration, and Python and Node.js examples.
 
 - [Run a search or crawl](#run-a-search-or-crawl)
@@ -8,10 +43,12 @@ Track Google rankings, crawl documentation into Markdown, and build a cited know
 - [Connect an MCP client](#connect-an-mcp-client)
 - [Load cited Markdown](#load-cited-markdown)
 
+> **Running 100k+ rows a month?** Email [enterprise@preternix.com](mailto:enterprise@preternix.com) for a free 1,000-row side-by-side test and a Business plan cost projection.
+
 ## Copy-paste quickstart
 
 <!-- price-sync: actor=deepmine/google-search-scraper -->
-**Price, checked December 21, 2026:** [Google Search Scraper](https://apify.com/deepmine/google-search-scraper) costs $0.18 on Free and $0.12 on Business per 1,000 search results, with no start fee.
+**Price, checked December 22, 2026:** [Google Search Scraper](https://apify.com/deepmine/google-search-scraper) costs $0.18 on Free and $0.12 on Business per 1,000 search results, with no start fee.
 
 Each snippet runs it by its permanent Actor ID, `uc5ZtP1Rj3ehlCb5K`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
 
