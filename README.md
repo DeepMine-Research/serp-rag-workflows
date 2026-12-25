@@ -17,7 +17,7 @@
 | Website technology | `builtwith/builtwith-official-technology-scraper` | [`deepmine/website-tech-stack-detector`](https://apify.com/deepmine/website-tech-stack-detector) | $2.00 to **$0.49** | $2.00 to **$0.29** | **3x** |
 | Shopify stores | `pnda/shopify-woocommerce-stores` | [`deepmine/shopify-store-leads`](https://apify.com/deepmine/shopify-store-leads) | $5.00 to **$1.29** | $4.50 to **$0.89** | **3x** |
 
-USD per 1,000 results, Apify Store list prices checked December 22, 2026. "Cheaper" is the smallest gap over the Free, Starter, Scale and Business plans, rounded down. Start fees and add-ons of the other Actors are left out. Apify's Google Search Actor charges per result page and the website contact Actor per page visited, so those rows assume 10 results a page and one page a site. RAG Web Browser, also in this kit, adds a start fee of $0.006 per GB of memory, which is $0.006 per run at its default 512 MB.
+USD per 1,000 results, Apify Store list prices checked December 24, 2026. "Cheaper" is the smallest gap over the Free, Starter, Scale and Business plans, rounded down. Start fees and add-ons of the other Actors are left out. Apify's Google Search Actor charges per result page and the website contact Actor per page visited, so those rows assume 10 results a page and one page a site. RAG Web Browser, also in this kit, adds a start fee of $0.006 per GB of memory, which is $0.006 per run at its default 512 MB.
 
 **Input mapping, first row:** `maxPagesPerQuery`, `countryCode`, `languageCode` and `mobileResults` keep their names. Send `queries` as a list instead of one block of text, `locationUule` as `uule`, and `quickDateRange` as `tbs`. You get one row per result instead of one object per page. Not offered: paid ads.
 
@@ -48,7 +48,7 @@ Track Google rankings, crawl documentation into Markdown, and build a cited know
 ## Copy-paste quickstart
 
 <!-- price-sync: actor=deepmine/google-search-scraper -->
-**Price, checked December 22, 2026:** [Google Search Scraper](https://apify.com/deepmine/google-search-scraper) costs $0.18 on Free and $0.12 on Business per 1,000 search results, with no start fee.
+**Price, checked December 24, 2026:** [Google Search Scraper](https://apify.com/deepmine/google-search-scraper) costs $0.18 on Free and $0.12 on Business per 1,000 search results, with no start fee.
 
 Each snippet runs it by its permanent Actor ID, `uc5ZtP1Rj3ehlCb5K`, which stays the same even if the Actor is renamed. `maxTotalChargeUsd` stops the run at $0.05, well above what this small test costs.
 
@@ -77,7 +77,7 @@ for item in client.dataset(run["defaultDatasetId"]).iterate_items():
     print(item)
 ```
 
-**Node.js or TypeScript** (`npm install apify-client`, save as `quickstart.mjs` or `quickstart.ts`)
+**Node.js or TypeScript** (`npm install apify-client`, save as `quickstart.mjs` or `quickstart.mts`)
 
 ```typescript
 import { ApifyClient } from 'apify-client';
@@ -104,7 +104,70 @@ curl -sS -X POST "https://api.apify.com/v2/acts/uc5ZtP1Rj3ehlCb5K/run-sync-get-d
   -d '{"queries":["project management software"],"maxPagesPerQuery":1,"maxResults":10}'
 ```
 
-Ready inputs in [examples/presets](examples/presets), each checked against the Actor's input schema on December 15, 2026:
+**n8n** (copy the block, click the canvas, press Ctrl+V)
+
+```json
+{
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/uc5ZtP1Rj3ehlCb5K/run-sync-get-dataset-items?maxTotalChargeUsd=0.05",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"queries\":[\"project management software\"],\"maxPagesPerQuery\":1,\"maxResults\":10}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "a5b611b1-6931-55de-9799-3a598113c470",
+      "name": "Google Search Scraper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "connections": {}
+}
+```
+
+Open the node and create a **Bearer Auth** credential with your Apify token. Every result row becomes one n8n item.
+
+**Make** (add the **HTTP** app, module **Make a request**)
+
+| Setting | Value |
+| --- | --- |
+| URL | `https://api.apify.com/v2/acts/uc5ZtP1Rj3ehlCb5K/run-sync-get-dataset-items?maxTotalChargeUsd=0.05` |
+| Method | `POST` |
+| Header | Name `Authorization`, value `Bearer YOUR_APIFY_TOKEN` |
+| Body type | `Raw`, content type `JSON (application/json)` |
+| Request content | `{"queries":["project management software"],"maxPagesPerQuery":1,"maxResults":10}` |
+| Parse response | `Yes` |
+| Timeout | `300` |
+
+Add an **Iterator** on `Data` to get one bundle per row. The n8n node and the Make module wait up to 5 minutes. For longer runs, start the run with `/runs` and read its dataset when it has finished.
+
+**Claude, Cursor and other MCP clients** (sign in to Apify when asked)
+
+```json
+{
+  "mcpServers": {
+    "apify-google-search-scraper": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=call-actor,deepmine/google-search-scraper"
+    }
+  }
+}
+```
+
+`call-actor` is the tool that accepts a spend cap, so ask your assistant to cap the run at $0.05.
+
+Ready inputs in [examples/presets](examples/presets), each checked against the Actor's input schema on December 24, 2026:
 
 - [`quickstart.json`](examples/presets/quickstart.json): the input above, the first 10 results for one query.
 - [`uk-rank-tracking.json`](examples/presets/uk-rank-tracking.json): 2 pages of UK results for two queries.

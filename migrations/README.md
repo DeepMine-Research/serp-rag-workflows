@@ -17,4 +17,4 @@ Omit the file or use `-` to read JSON from standard input. Both converters run l
 
 Update the Actor slug separately. Then compare a small dataset before moving downstream automations: the converters transform input only, and output fields, defaults, and billing units can differ. The included [input contracts](input-contracts.json) are restricted to fields the converters can emit; consult the destination Actor's full Store schema for other options.
 
-Prices in these guides are USD as listed on December 21, 2026. Tiers are Free, Bronze (Starter), Silver (Scale), Gold (Business), Platinum, and Diamond. Compare charges for the same workload and check the current Store and [platform prices](https://apify.com/pricing) before switching.
+Prices in these guides are USD as listed on December 24, 2026. Tiers are Free, Bronze (Starter), Silver (Scale), Gold (Business), Platinum, and Diamond. Compare charges for the same workload and check the current Store and [platform prices](https://apify.com/pricing) before switching.
